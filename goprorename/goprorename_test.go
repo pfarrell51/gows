@@ -2,8 +2,8 @@
 package goprorename
 
 import (
-	"fstest"
 	"testing"
+	"testing/fstest"
 )
 
 func TestProcessFile(t *testing.T) {
