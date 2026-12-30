@@ -1,4 +1,6 @@
-// this program reads MP3 and guesses where the souirce flac files are
+// this program is broken and it probably a bad idea. Plus it
+// doesn't seem to be useful even if it works.
+// itattempts reads MP3 and guesses where the souirce flac files are
 
 //
 //
@@ -58,7 +60,7 @@ func init() {
 	}
 	for i, s := range albT {
 		if len(s) == 0 {
-			fmt.Printf("found blank line at %d\n", i)
+			fmt.Printf("found blank linein albums file at %d\n", i)
 			continue
 		}
 		j := strings.Index(s, "|")
