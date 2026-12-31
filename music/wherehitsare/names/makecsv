@@ -1,0 +1,14 @@
+#! /opt/homebrew/bin/gawk -f
+# reads result of a find . -type d and
+# # gemerates a json file
+# pulls the artist and album to the start of the line, and then adds the full path
+
+BEGIN {
+		FS = "/" 
+		OFS = ", "
+}
+  { if ( NF > 6 ) {
+		   print "\""$6"\"", "\""$7"\"", "\"" substr($0, 1)"\""
+      } 
+  }
+
