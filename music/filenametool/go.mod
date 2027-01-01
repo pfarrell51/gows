@@ -1,11 +1,11 @@
 module github.com/pfarrell51/gows/music/filenametool
 
-go 1.20
+go 1.26.0
 
 require (
 	github.com/dlclark/metaphone3 v0.0.0-20190903202417-5fe87fcdd547
 	github.com/zyedidia/generic v1.2.1
-	golang.org/x/text v0.6.0
+	golang.org/x/text v0.45.0
 )
 
 require (
