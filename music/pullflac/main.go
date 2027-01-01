@@ -45,7 +45,7 @@ var fnames = new(filenames)
 
 func main() {
 	util.Fratz()
-
+	debugFlag = true
 	// Check if an environment variable exists
 	if val, ok := os.LookupEnv(getURLNAME); ok {
 		if debugFlag {
