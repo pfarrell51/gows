@@ -19,8 +19,10 @@ import (
 )
 
 const dbPath = "./albart.db"
-const albumSchema = " albums (id INTEGER PRIMARY KEY, artist TEXT, album TEXT)"
-// , path TEXT, owner TEXT, loaded TEXT)"
+const tableName = "albums"
+const albumSchema = `CREATE TABLE IF NOT EXISTS ` + tableName + ` (
+  id INTEGER PRIMARY KEY, artist TEXT, album TEXT,
+  path TEXT, owner TEXT, loaded TEXT)`
 
 var csvPath string
 var owner string
@@ -50,7 +52,6 @@ func main() {
 	}
 	fmt.Printf("debug: %t\n", debug)
 	fmt.Printf("os args: %d  num Args %d\n", len(os.Args), len(flag.Args()))
-	fmt.Printf("params: %v\n", flag.Args())
 
 	Process()
 
@@ -58,7 +59,6 @@ func main() {
 	fmt.Printf("# %v\n", duration)
 }
 func Process() {
-
 	// Open a local file (or use ":memory:" for an in-memory database)
 	db, err := sql.Open("sqlite", dbPath)
 	if err != nil {
@@ -66,32 +66,44 @@ func Process() {
 	}
 	defer db.Close()
 
-	// Create a table
-	_, err = db.Exec(`CREATE TABLE IF NOT EXISTS ` + albumSchema)
+	var exists int
+	err = db.QueryRow("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?", tableName).Scan(&exists)
 	if err != nil {
-		log.Fatal(err)
+		// handle error
 	}
-
-	fmt.Println("created, doing insert")
-	// Insert a record
-	_, err = db.Exec(`INSERT INTO albums (artist, album) VALUES (?, ?)`, `Arlo Guthrie`, `Alice'd Restaurant`)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// Query the record
-	fmt.Println("inserted, now doing select")
-	var artist string
-	var album sql.NullString
-
-	err = db.QueryRow(`SELECT artist, album FROM albums WHERE id = ?`, 1).Scan(&artist, &album)
-	if err != nil {
-		log.Fatal(err)
-	}
-	if album.Valid {
-		fmt.Println("Album:", album.String)
+	if exists == 0 {
+		// Create a table
+		_, err = db.Exec(albumSchema)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("created ")
 	} else {
-		fmt.Println("Album is NULL")
+		fmt.Println("table already exists")
 	}
-	fmt.Printf("artist: %s  Album: %s\n", artist, album)
+	fmt.Println("doing insert")
+	// Insert a record
+	result, err := db.Exec(`INSERT INTO albums (artist, album, path) VALUES (?, ?, ?)`,
+		`Beatles`, `Help`, `~/Music/flsc/Beatles/Help`)
+	if err != nil {
+		log.Fatal(err)
+	}
+	insertedId, err := result.LastInsertId()
+	// Query the record
+	fmt.Printf("inserted %d, now doing selecti\n", insertedId)
+	var artist, album, path string
+
+	rows, err := db.Query(`SELECT artist, album, path FROM albums WHERE id = ?`, insertedId)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		rows.Scan(&artist, &album, &path)
+		fmt.Printf("artist: %s  Album: %s path: %s\n", artist, album, path)
+	}
+	if err := rows.Err(); err != nil {
+		log.Fatal(err)
+	}
+
 }
